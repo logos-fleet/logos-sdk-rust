@@ -53,7 +53,7 @@ export SDKROOT=$sysroot IPHONEOS_DEPLOYMENT_TARGET=$minIos
 
 if [ "$mode" = tests ]; then
   # A test is a program, so the library's link arguments (its list and install name) stay out.
-  export RUSTFLAGS="-D warnings"
+  export RUSTFLAGS="-D warnings $extraRustflags"
   (cd "$work/src" && cargo test --no-run --profile "$profile" --offline --locked --target "$target" \
     --message-format=json-render-diagnostics "${cargoArgs[@]}") >"$work/tests.json"
   jq -r 'select(.reason == "compiler-artifact" and .profile.test and .executable != null)
@@ -75,7 +75,7 @@ fi
 # via `#[link(name = "iconv")]` even when nothing calls `iconv`). Given to the module's crate alone
 # (`cargo rustc`): a dependency that is a `cdylib` too (zerokit's `rln` under rln_module) links its
 # own library, which has none of the module's symbols.
-export RUSTFLAGS="-D warnings"
+export RUSTFLAGS="-D warnings $extraRustflags"
 (cd "$work/src" && cargo rustc --lib --profile "$profile" --offline --locked --target "$target" \
   "${cargoArgs[@]}" -- --print=link-args -C "link-arg=-Wl,-exported_symbols_list,$exportsFile" \
   -C "link-arg=-Wl,-install_name,@rpath/lib$libName.dylib" \

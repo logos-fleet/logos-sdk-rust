@@ -139,6 +139,7 @@ let
       lintSrcDir,
       allowLintFiles,
       allowNeeded,
+      extraRustflags,
       profile,
       tests,
       vendorConfig,
@@ -189,7 +190,8 @@ let
           runHook preBuild
           ${setup}
           # A test is a program, so the library's link arguments (its list and SONAME) stay out.
-          export RUSTFLAGS="-D warnings -C link-arg=-Wl,-z,max-page-size=16384"
+          extraRustflags=${lib.escapeShellArg extraRustflags}
+          export RUSTFLAGS="-D warnings -C link-arg=-Wl,-z,max-page-size=16384 $extraRustflags"
           cargo test --no-run --profile ${profile} --offline --locked --target ${target} \
             --message-format=json-render-diagnostics ${cargoExtraArgs} >tests.json
           runHook postBuild
@@ -219,7 +221,8 @@ let
       buildPhase = ''
         runHook preBuild
         ${setup}
-        export RUSTFLAGS="-D warnings"
+        extraRustflags=${lib.escapeShellArg extraRustflags}
+        export RUSTFLAGS="-D warnings $extraRustflags"
         # [IMPL] As on Linux (-z defs), with the module's own list and SONAME, and 16 KiB pages, which
         # an Android 15 device with 16 KiB pages needs; the NDK's own default since r28. Given to the
         # module's crate alone (`cargo rustc`): a dependency that is a `cdylib` too (zerokit's `rln`
@@ -292,6 +295,7 @@ let
       lintSrcDir,
       allowLintFiles,
       allowNeeded,
+      extraRustflags,
       profile,
       vendorConfig,
       mode,
@@ -321,6 +325,7 @@ let
         profile=${profile}
         profileDir=${profileDir profile}
         vendorConfig=${if vendorConfig == null then "" else vendorConfig}
+        extraRustflags=${lib.escapeShellArg extraRustflags}
         auditArgs=(${lib.escapeShellArgs (refuse ++ allowExport asyncApiSymbol ++ allowNeededArgs allowNeeded)})
         cargoArgs=(${cargoExtraArgs})
         # The script runs it before the build: it reads sources alone. Its status is the lint's.
