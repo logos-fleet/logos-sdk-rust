@@ -34,6 +34,9 @@
   cargoExtraArgs ? "",
   lintSrcDir ? null,
   allowLintFiles ? [ ],
+  # A phone's library: the libraries it may need beyond the platform's own (mobile-audit's
+  # --allow-needed), as the system frameworks a TLS or keychain stack links on iOS.
+  allowNeeded ? [ ],
   runConform ? (descFile != null),
   # A phone's Rust target triple (`mobile.targets`), or null for this host.
   target ? null,
@@ -174,6 +177,7 @@ else
       cargoExtraArgs
       lintSrcDir
       allowLintFiles
+      allowNeeded
       profile
       tests
       ;

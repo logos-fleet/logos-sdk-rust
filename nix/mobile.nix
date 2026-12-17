@@ -62,6 +62,7 @@ let
   # Only the module's list decides what the linker exports, so the list must carry it: logos-sdk-gen
   # renders it there with `--async-api`.
   allowExport = symbol: lib.optional (symbol != null) "--allow-export=${symbol}";
+  allowNeededArgs = map (n: "--allow-needed=${n}");
 
   # The targets this host builds a module for, decided by the host alone: the NDK is read only where
   # an Android library is evaluated, so a logos-sdk-common without `android-ndk` fails those and no
@@ -137,6 +138,7 @@ let
       cargoExtraArgs,
       lintSrcDir,
       allowLintFiles,
+      allowNeeded,
       profile,
       tests,
       vendorConfig,
@@ -235,7 +237,7 @@ let
         set -o pipefail
         ${lib.getExe mobileAudit} --platform android-${abi} \
           --platform-libs ${ndkLlvm}/sysroot/usr/lib/${target}/${minApi} \
-          ${lib.escapeShellArgs (refuse ++ allowExport asyncApiSymbol)} --exports ${exportsFile} \
+          ${lib.escapeShellArgs (refuse ++ allowExport asyncApiSymbol ++ allowNeededArgs allowNeeded)} --exports ${exportsFile} \
           ${out'}/${lib'} | tee audit.txt
         ${lint { inherit lintSrcDir allowLintFiles; }}
         runHook postCheck
@@ -289,6 +291,7 @@ let
       cargoExtraArgs,
       lintSrcDir,
       allowLintFiles,
+      allowNeeded,
       profile,
       vendorConfig,
       mode,
@@ -318,7 +321,7 @@ let
         profile=${profile}
         profileDir=${profileDir profile}
         vendorConfig=${if vendorConfig == null then "" else vendorConfig}
-        auditArgs=(${lib.escapeShellArgs (refuse ++ allowExport asyncApiSymbol)})
+        auditArgs=(${lib.escapeShellArgs (refuse ++ allowExport asyncApiSymbol ++ allowNeededArgs allowNeeded)})
         cargoArgs=(${cargoExtraArgs})
         # The script runs it before the build: it reads sources alone. Its status is the lint's.
         lintSources() {
