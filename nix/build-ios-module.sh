@@ -1,6 +1,7 @@
 # The body of the apps mkLogosRustModule gives for an iOS target (nix/mobile.nix sets mode, src,
 # target, envName, ccName, sdk, platform, minIos, linker, libName, exportsFile, profile, profileDir,
-# vendorConfig, auditArgs and cargoArgs, and defines lintSources and panic_check). Needs Xcode, which
+# vendorConfig, auditArgs, cargoArgs and extraRustflags (after `-D warnings` in RUSTFLAGS), and
+# defines lintSources and panic_check). Needs Xcode, which
 # Nix does not pin (D31, I47): the library is built when the app runs. It carries no signature of
 # its own beyond what the linker adds: the app that embeds it signs it.
 #
